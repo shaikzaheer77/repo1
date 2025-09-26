@@ -1,0 +1,64 @@
+package com.example.demo.controller;
+
+import java.util.Map;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.demo.DTO.UserLoginDTO;
+import com.example.demo.DTO.UserSignupDTO;
+import com.example.demo.model.User;
+import com.example.demo.security.JwtUtil;
+import com.example.demo.service.UserService;
+
+
+@CrossOrigin(origins = "http://192.168.1.10:3000")
+@RestController
+@RequestMapping("/user")
+public class UserController {
+	
+	
+	  @Autowired
+	    private UserService userService;
+
+	    @Autowired
+	    private JwtUtil jwtUtil;
+
+
+
+	    @PostMapping("/post")
+	    public ResponseEntity<?> signup(@RequestBody UserSignupDTO dto) {
+	    	User user = userService.signup(dto);
+	        return ResponseEntity.ok(user);	    			
+	    }
+	    
+	    
+	    @PostMapping("/login")
+	    public ResponseEntity<?> login(@RequestBody UserLoginDTO dto) {
+	        User user = userService.login(dto);
+	        String token = jwtUtil.generateToken(user.getEmail());
+
+	        return ResponseEntity.ok(
+	            Map.of(
+	                "message", "Login successful",
+	                "token", token
+	            )
+	        );
+	    }
+	    
+	    
+	    @GetMapping("/username/{username}")
+	    public Optional<User> findbyusername(@PathVariable("username") String username){
+	    	return userService.findbyusername(username);
+	    	
+	    }
+
+}
